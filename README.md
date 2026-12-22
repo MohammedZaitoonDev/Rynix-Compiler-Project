@@ -82,7 +82,7 @@ Rynix_Compiler/
 ## Getting Started
 
 ### Prerequisites
-- [.NET SDK](https://dotnet.microsoft.com/download) (Windows)
+- [.NET 9.0 SDK](https://dotnet.microsoft.com/download) (Windows)
 - Visual Studio 2022 (with the **.NET desktop development** workload)
 
 ### Running the Project
@@ -93,11 +93,16 @@ Rynix_Compiler/
    ```
 2. Open the solution file (`.sln`) in **Visual Studio** and press **F5** to build and run—or run via CLI:
    ```bash
-   dotnet run
+   dotnet run --project Rynix_Compiler
    ```
 3. Enter Rynix code in the **Rynix Code** editor and click **Compile !** to inspect tokens, the annotated parse tree, the symbol table, and any reported errors.
 
 ---
+
+## Tech Stack
+- **Language:** C#
+- **Framework:** .NET 9.0 / Windows Forms (WinForms)
+
 
 ## Tech Stack
 - **Language:** C#
