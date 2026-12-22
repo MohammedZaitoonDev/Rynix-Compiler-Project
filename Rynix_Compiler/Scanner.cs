@@ -13,7 +13,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 public enum Token_Class
 {
     // Reserved words
-    MainFunc,
+   // MainFunc,
     Var, Val, Fun, Class, Init,
     If, Else, While, For, In,
     Return, New, Print, Input,
@@ -58,7 +58,7 @@ namespace Rynix_Compiler
 
         public Scanner()
         {
-            ReservedWords.Add("main", Token_Class.MainFunc);
+           // ReservedWords.Add("main", Token_Class.MainFunc);
             ReservedWords.Add("var", Token_Class.Var);
             ReservedWords.Add("val", Token_Class.Val);
             ReservedWords.Add("fun", Token_Class.Fun);
@@ -202,16 +202,25 @@ namespace Rynix_Compiler
                     }
                 }
 
-                // 3. Now process lexemes starting with [a-zA-Z_], we'll consumes characters until we find a whitespace or an operator (except the dot: .)
-                //      (wrong characters in the lexeme will be reported as lexical error in FindTokenClass)
+                // 3. Numbers: allow single '.' for floats, stop before '..' for ranges
+                else if (char.IsDigit(CurrentChar))
+                {
+                    j++;
+                    while (j < SourceCode.Length &&
+                           !char.IsWhiteSpace(SourceCode[j]) &&
+                           (!Operators.ContainsKey(SourceCode[j].ToString()) ||
+                            (SourceCode[j] == '.' && !(j + 1 < SourceCode.Length && SourceCode[j + 1] == '.'))))
+                    {
+                        j++;
+                    }
+                }
+                // 4. Identifiers / keywords: stop at any operator including '.'
                 else
                 {
                     j++;
-                    // the next is not a whitespace or an operator (except the dot: .)
-                    while (j < SourceCode.Length && 
-                           !char.IsWhiteSpace(SourceCode[j]) && 
-                           (!Operators.ContainsKey(SourceCode[j].ToString()) || SourceCode[j] == '.')
-                          )
+                    while (j < SourceCode.Length &&
+                           !char.IsWhiteSpace(SourceCode[j]) &&
+                           !Operators.ContainsKey(SourceCode[j].ToString()))
                     {
                         j++;
                     }

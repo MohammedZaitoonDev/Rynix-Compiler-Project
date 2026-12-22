@@ -20,7 +20,6 @@ namespace Rynix_Compiler
 
         private void InitializeAdditionalViews()
         {
-            // تنظيم أماكن العناصر الحالية عشان المساحة تكفي الـ Symbol Table
             textBox1.Location = new Point(12, 35);
             textBox1.Size = new Size(380, 520);
 

@@ -325,7 +325,7 @@ namespace Rynix_Compiler
             {
                 string exprType = EvaluateExpr(declBody.Children[1]);
 
-                if (exprType == DataTypes.Void || exprType == DataTypes.Null)
+                if (exprType == DataTypes.Void || exprType == DataTypes.Null || exprType == "Array<Empty>")
                 {
                     ReportError($"Cannot infer type of '{varName}' from '{exprType}'.");
                     finalType = DataTypes.Error;

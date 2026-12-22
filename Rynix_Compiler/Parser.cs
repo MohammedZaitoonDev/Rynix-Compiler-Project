@@ -33,7 +33,8 @@ namespace Rynix_Compiler
         // Convert to WinForms TreeNode for TreeView display
         public TreeNode ToWinFormsTreeNode()
         {
-            var node = new TreeNode(Name);
+            string label = string.IsNullOrEmpty(DataType) ? Name : $"{Name} [{DataType}]";
+            var node = new TreeNode(label);
             foreach (var child in Children)
             {
                 node.Nodes.Add(child.ToWinFormsTreeNode());
@@ -547,7 +548,10 @@ namespace Rynix_Compiler
         {
             var node = new ParseTreeNode("ReturnStmt");
             Consume(Token_Class.Return, "Expected 'return'", node);
-            node.AddChild(ParseExpr());
+            if (CanStartExpr())
+            {
+                node.AddChild(ParseExpr());
+            }
             return node;
         }
 

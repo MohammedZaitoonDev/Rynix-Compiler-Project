@@ -1,11 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using System;
-using System.Collections.Generic;
 
 namespace Rynix_Compiler
 {
@@ -29,16 +23,16 @@ namespace Rynix_Compiler
             
             if (actualType == DataTypes.Null)
             {
-                bool isPrimitive = expectedType == DataTypes.Int ||
+                bool isPrimitive = expectedType == DataTypes.Int   ||
                                    expectedType == DataTypes.Float ||
-                                   expectedType == DataTypes.Bool ||
-                                   expectedType == DataTypes.Char ||
+                                   expectedType == DataTypes.Bool  ||
+                                   expectedType == DataTypes.Char  ||
                                    expectedType == DataTypes.Void;
                 return !isPrimitive;
             }
 
             return false;
-        }
+        } 
 
         private bool IsNumeric(string type)
         {
@@ -68,7 +62,6 @@ namespace Rynix_Compiler
             return result;
         }
 
-        
         private string EvaluateExpr(ParseTreeNode exprNode)
         {
             if (exprNode == null || exprNode.Children.Count == 0)
@@ -91,8 +84,8 @@ namespace Rynix_Compiler
                         return DataTypes.Error;
                     }
 
-                    if (relOpToken.token_type == Token_Class.EqualOp ||
-                        relOpToken.token_type == Token_Class.NotEqualOp)
+                    if (relOpToken.token_type == Token_Class.EqualOp || // ==
+                        relOpToken.token_type == Token_Class.NotEqualOp) //  ! =
                     {
                         bool valid = leftType != DataTypes.Void &&
                                      rightType != DataTypes.Void &&
@@ -115,15 +108,14 @@ namespace Rynix_Compiler
                     }
 
                     exprNode.DataType = DataTypes.Bool;
-                    return DataTypes.Bool;
+                    return DataTypes.Bool;  
                 }
             }
 
-            exprNode.DataType = leftType;
+            exprNode.DataType = leftType; //data type of the expression before the compare op
             return leftType;
         }
-
-      
+        
         private string EvaluateAddExpr(ParseTreeNode addExprNode)
         {
             if (addExprNode == null || addExprNode.Children.Count == 0)
@@ -146,17 +138,17 @@ namespace Rynix_Compiler
                     else if (opToken.token_type == Token_Class.PlusOp)
                     {
                         if (currentType == DataTypes.String && rightType == DataTypes.String)
-                            currentType = DataTypes.String;tou
+                            currentType = DataTypes.String;
                         else if (IsNumeric(currentType) && IsNumeric(rightType))
                             currentType = (currentType == DataTypes.Float || rightType == DataTypes.Float)
-                                ? DataTypes.Float : DataTypes.Int;
+                                ? DataTypes.Float : DataTypes.Int; //if at least one float assign float if not then int
                         else
                         {
                             ReportError($"Cannot apply '+' to '{currentType}' and '{rightType}'.");
                             currentType = DataTypes.Error;
                         }
                     }
-                    else
+                    else //if '-'
                     {
                         if (IsNumeric(currentType) && IsNumeric(rightType))
                             currentType = (currentType == DataTypes.Float || rightType == DataTypes.Float)
@@ -169,12 +161,12 @@ namespace Rynix_Compiler
                     }
 
                     addNode.DataType = currentType;
-                    addNode = addNode.Children[2];
+                    addNode = addNode.Children[2]; //deepens in the parse tree
                 }
             }
 
             addExprNode.DataType = currentType;
-            return currentType;
+            return currentType;  
         }
 
         private string EvaluateMulExpr(ParseTreeNode mulExprNode)
@@ -206,7 +198,7 @@ namespace Rynix_Compiler
                             currentType = DataTypes.Error;
                         }
                     }
-                    else 
+                    else // if (* or /)
                     {
                         if (IsNumeric(currentType) && IsNumeric(rightType))
                             currentType = (currentType == DataTypes.Float || rightType == DataTypes.Float)
@@ -227,7 +219,6 @@ namespace Rynix_Compiler
             return currentType;
         }
 
-      
         private string EvaluateUnaryExpr(ParseTreeNode unaryNode)
         {
             if (unaryNode == null || unaryNode.Children.Count == 0)
@@ -235,7 +226,7 @@ namespace Rynix_Compiler
 
             if (unaryNode.Children.Count == 2 && unaryNode.Children[0].Token?.token_type == Token_Class.MinusOp)
             {
-                string operandType = EvaluateUnaryExpr(unaryNode.Children[1]);
+                string operandType = EvaluateUnaryExpr(unaryNode.Children[1]); //works if --5
 
                 if (operandType == DataTypes.Error)
                 {
@@ -295,35 +286,36 @@ namespace Rynix_Compiler
                 return EvalResult.Error();
             }
 
-            if (sym.Kind == SymbolKind.Class)
+            if (sym.Kind == SymbolKind.Class) // it is a class name without using new
             {
                 ReportError($"Class '{name}' cannot be used as a value.");
                 return EvalResult.Error();
             }
 
-            if (sym.Kind == SymbolKind.Constructor)
+            if (sym.Kind == SymbolKind.Constructor) //it is a constructor with init() only
             {
-                ReportError($"Constructor 'init' cannot be called directly; use 'new {sym.Type}()'.");
+                ReportError($"Constructor 'init' cannot be called directly; use 'new {sym.Type}()'."); // you can't call it without 'new'
                 return EvalResult.Error();
             }
 
-            bool isAssignable = sym.Kind == SymbolKind.Var ||
+            bool isAssignable =
+                                sym.Kind == SymbolKind.Var ||
                                 sym.Kind == SymbolKind.Val ||
-                                sym.Kind == SymbolKind.Param;
+                                sym.Kind == SymbolKind.Param; 
 
             return new EvalResult
             {
                 Type = sym.Type,
                 Symbol = sym,
                 IsLValue = isAssignable,
-                IsMutable = sym.IsMutable,
+                IsMutable = sym.IsMutable, //if Kind is Var
                 EndedWithCall = false
             };
         }
 
         private void ValidateArguments(Symbol targetSymbol, List<ParseTreeNode> argNodes, string targetDescription)
         {
-            var expectedParams = targetSymbol.ParamTypes ?? new List<string>();
+            var expectedParams = targetSymbol.ParamTypes ?? new List<string>(); 
 
             var actualTypes = new List<string>();
             foreach (var argNode in argNodes)
@@ -358,17 +350,17 @@ namespace Rynix_Compiler
                 result = EvaluatePostfixChain(result, postfixExprNode.Children[1]);
             }
 
-            if (result.Type != DataTypes.Error && result.Symbol != null && result.Symbol.Kind == SymbolKind.Function)
+            if (result.Type != DataTypes.Error && result.Symbol != null && result.Symbol.Kind == SymbolKind.Function) //using add() without ()
             {
                 ReportError($"Function '{result.Symbol.Name}' must be called with '()'.");
                 postfixExprNode.DataType = DataTypes.Error;
                 return DataTypes.Error;
             }
 
-            postfixExprNode.DataType = result.Type;
+            postfixExprNode.DataType = result.Type; //Annotated Parse Tree
             return result.Type;
         }
-
+        
         private EvalResult EvaluatePrimary(ParseTreeNode primaryNode)
         {
             if (primaryNode == null || primaryNode.Children.Count == 0)
@@ -469,17 +461,17 @@ namespace Rynix_Compiler
                     continue;
                 }
 
-                if (elementType == null)
+                if (elementType == null) //if first element (giving an initially datatype)
                 {
                     elementType = t;
                 }
                 else if (elementType == DataTypes.Int && t == DataTypes.Float)
                 {
-                    elementType = DataTypes.Float; 
+                    elementType = DataTypes.Float; //Promoted to float
                 }
                 else if (elementType == DataTypes.Null && AreTypesCompatible(t, DataTypes.Null))
                 {
-                    elementType = t; 
+                    elementType = t; //Promoted to type compatible with Nulls -> sring
                 }
                 else if (elementType == "Array<Empty>" && t.StartsWith("Array<"))
                 {
@@ -494,7 +486,7 @@ namespace Rynix_Compiler
 
             if (hasError || elementType == null)
             {
-                arrayLitNode.DataType = DataTypes.Error;
+                arrayLitNode.DataType = DataTypes.Error; //Annotated Parse Tree
                 return DataTypes.Error;
             }
 
@@ -503,7 +495,6 @@ namespace Rynix_Compiler
             return arrayType;
         }
 
-       
         private string EvaluateNewObj(ParseTreeNode newObjNode)
         {
             if (newObjNode.Children.Count < 4 || newObjNode.Children[1].Token == null)
@@ -516,7 +507,8 @@ namespace Rynix_Compiler
             if (classSym == null || classSym.Kind != SymbolKind.Class)
             {
                 ReportError($"Undeclared class '{className}'.");
-                foreach (var arg in args) EvaluateExpr(arg);
+                foreach (var arg in args) 
+                    EvaluateExpr(arg);
                 newObjNode.DataType = DataTypes.Error;
                 return DataTypes.Error;
             }
@@ -528,14 +520,14 @@ namespace Rynix_Compiler
             }
             else if (args.Count > 0)
             {
-                foreach (var arg in args) EvaluateExpr(arg);
+                foreach (var arg in args)
+                    EvaluateExpr(arg);
                 ReportError($"Class '{className}' has no constructor taking {args.Count} argument(s).");
             }
 
             newObjNode.DataType = className;
             return className;
         }
-
        
         private EvalResult EvaluatePostfixChain(EvalResult current, ParseTreeNode? postfixNode)
         {
@@ -545,21 +537,21 @@ namespace Rynix_Compiler
                 if (firstToken == null)
                     break;
 
-                if (firstToken.token_type == Token_Class.L_Paren)
+                if (firstToken.token_type == Token_Class.L_Paren)  //Case 1:if (...)
                 {
-                    var args = postfixNode.Children.Count > 1
-                        ? ExtractArgs(postfixNode.Children[1])
-                        : new List<ParseTreeNode>();
+                    var args = postfixNode.Children.Count > 1 ? ExtractArgs(postfixNode.Children[1]) : new List<ParseTreeNode>();
 
-                    if (current.Type == DataTypes.Error)
+                    if (current.Type == DataTypes.Error) 
                     {
-                        foreach (var arg in args) EvaluateExpr(arg);
+                        foreach (var arg in args)
+                            EvaluateExpr(arg);
                         current = EvalResult.Error();
                         current.EndedWithCall = true;
                     }
-                    else if (current.Symbol == null || current.Symbol.Kind != SymbolKind.Function)
+                    else if (current.Symbol == null || current.Symbol.Kind != SymbolKind.Function) 
                     {
-                        foreach (var arg in args) EvaluateExpr(arg);
+                        foreach (var arg in args)
+                            EvaluateExpr(arg);
                         ReportError($"Cannot call non-function of type '{current.Type}'.");
                         current = EvalResult.Error();
                     }
@@ -577,13 +569,11 @@ namespace Rynix_Compiler
                     }
                 }
                 
-                else if (firstToken.token_type == Token_Class.L_Bracket)
+                else if (firstToken.token_type == Token_Class.L_Bracket) //Case 2: if [...]
                 {
-                    string indexType = postfixNode.Children.Count > 1
-                        ? EvaluateExpr(postfixNode.Children[1])
-                        : DataTypes.Error;
+                    string indexType = postfixNode.Children.Count > 1 ? EvaluateExpr(postfixNode.Children[1]) :  DataTypes.Error;
 
-                    if (indexType != DataTypes.Int && indexType != DataTypes.Error)
+                    if (indexType != DataTypes.Int && indexType != DataTypes.Error) //index has to be INT
                     {
                         ReportError($"Array index must be 'Int', got '{indexType}'.");
                     }
@@ -604,7 +594,7 @@ namespace Rynix_Compiler
                     }
                     else if (current.Type.StartsWith("Array<") && current.Type.EndsWith(">"))
                     {
-                        string elemType = current.Type.Substring(6, current.Type.Length - 7);
+                        string elemType = current.Type.Substring(6, current.Type.Length - 7); //to extract the array type only
                         current = new EvalResult
                         {
                             Type = elemType,
@@ -621,7 +611,7 @@ namespace Rynix_Compiler
                     }
                 }
              
-                else if (firstToken.token_type == Token_Class.Dot)
+                else if (firstToken.token_type == Token_Class.Dot) //Case 3 : if .member
                 {
                     if (postfixNode.Children.Count < 2 || postfixNode.Children[1].Token == null)
                         break;
@@ -632,7 +622,7 @@ namespace Rynix_Compiler
                     {
                         current = EvalResult.Error();
                     }
-                    else if (current.Symbol != null && current.Symbol.Kind == SymbolKind.Function)
+                    else if (current.Symbol != null && current.Symbol.Kind == SymbolKind.Function) //accessing member without calling fucntion
                     {
                         ReportError($"Cannot access member '{memberName}' on function '{current.Symbol.Name}' without calling it.");
                         current = EvalResult.Error();
@@ -640,7 +630,7 @@ namespace Rynix_Compiler
                     else
                     {
                         var classSym = symbolTable.Lookup(current.Type, "Global");
-                        if (classSym == null || classSym.Kind != SymbolKind.Class)
+                        if (classSym == null || classSym.Kind != SymbolKind.Class) // if current is not a known class
                         {
                             ReportError($"Cannot access member '{memberName}' on non-class type '{current.Type}'.");
                             current = EvalResult.Error();
@@ -693,17 +683,14 @@ namespace Rynix_Compiler
             EvalResult target = LookupIdentifier(identName);
             node.Children[0].DataType = target.Type;
 
-         
             target = EvaluatePostfixChain(target, node.Children[1]);
-
            
             var assignNode = node.Children[2];
             bool hasAssignment = assignNode.Children.Count >= 2 && assignNode.Children[0].Name != "ε";
 
             if (hasAssignment)
             {
-         
-                string rhsType = EvaluateExpr(assignNode.Children[1]);
+                string rhsType = EvaluateExpr(assignNode.Children[1]); //We Evaluate the RHS of the assignment op
 
                 if (target.Type == DataTypes.Error)
                 {
@@ -734,7 +721,7 @@ namespace Rynix_Compiler
                     return;
                 }
 
-                node.DataType = target.Type;
+                node.DataType = target.Type; //passes the 4 obstacles
             }
             else
             {
@@ -756,7 +743,7 @@ namespace Rynix_Compiler
                     return;
                 }
 
-                node.DataType = target.Type;
+                node.DataType = target.Type; 
             }
         }
     
